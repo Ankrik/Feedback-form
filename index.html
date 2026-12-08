@@ -112,7 +112,22 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
 {
   const show = (el, on) => el.style.display = on ? 'block' : 'none';
   // All responses are emailed here (via FormSubmit). Change only this line to use another address.
-  const ENDPOINT = 'https://formsubmit.co/ajax/imgsghosh2001@gmail.com';
+  const EMAIL = 'imgsghosh2001@gmail.com';
+
+  // Backup sender: a normal form post into a hidden frame. It does not depend on the
+  // browser's cross-site (CORS) rules, which is what usually makes the quick sender fail.
+  const postViaFrame = data => new Promise((resolve, reject) => {
+    const name = 'fs' + Date.now();
+    const frame = Object.assign(document.createElement('iframe'), {name, title:'send', hidden:true});
+    const f = Object.assign(document.createElement('form'), {method:'POST', action:'https://formsubmit.co/' + EMAIL, target:name, hidden:true});
+    for (const [k, v] of Object.entries({...data, _captcha:'false'})) {
+      const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i);
+    }
+    const timer = setTimeout(() => reject(new Error('no reply from FormSubmit')), 20000);
+    frame.addEventListener('load', () => { clearTimeout(timer); resolve(); setTimeout(() => { frame.remove(); f.remove(); }, 1000); });
+    document.body.append(frame, f);
+    f.submit();
+  });
 
   const PRODUCTS = ['Green Tea Matcha','Chamomile Infusions','Kahwa Infusions','Hibiscus Infusions','Sweet Hack'];
   const box = document.getElementById('products');
@@ -169,31 +184,40 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
     if (form._honey.value) return; // bot
 
     btn.disabled = true; btn.textContent = 'Sending…';
+    const payload = {
+      _subject: 'New tea product feedback from ' + form.Name.value.trim(),
+      _template: 'table',
+      _replyto: form.email.value.trim(),
+      Name: form.Name.value.trim(),
+      Company: form.Company.value.trim(),
+      Email: form.email.value.trim(),
+      'Products tried': Object.keys(ratings).join(', '),
+      ...Object.fromEntries(PRODUCTS.map(p => [p + ' rating (1-10)', ratings[p] || 'Not tried'])),
+      Comments: form.Comments.value.trim() || '-'
+    };
     try {
-      const res = await fetch(ENDPOINT, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json', 'Accept':'application/json'},
-        body: JSON.stringify({
-          _subject: 'New tea product feedback from ' + form.Name.value.trim(),
-          _template: 'table',
-          _replyto: form.email.value.trim(),
-          Name: form.Name.value.trim(),
-          Company: form.Company.value.trim(),
-          Email: form.email.value.trim(),
-          'Products tried': Object.keys(ratings).join(', '),
-          ...Object.fromEntries(PRODUCTS.map(p => [p + ' rating (1-10)', ratings[p] || 'Not tried'])),
-          Comments: form.Comments.value.trim() || '-'
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
+      let quickErr = null;
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/' + EMAIL, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (/activat/i.test(data.message || '')) throw new Error(data.message);
+        if (!res.ok || String(data.success) === 'false') quickErr = data.message || ('server replied ' + res.status);
+      } catch (err) {
+        if (/activat/i.test(err.message)) throw err;
+        quickErr = err.message || 'network error';
+      }
+      if (quickErr) { console.warn('Quick send failed, using backup:', quickErr); await postViaFrame(payload); }
       form.hidden = true; done.hidden = false;
       window.scrollTo({top:0, behavior:'smooth'});
     } catch (err) {
       console.error(err);
       sendErr.textContent = /activat/i.test(err.message)
         ? 'This form is not activated yet. Open the "Activate form" email from FormSubmit in the receiving inbox (check spam), click Activate, then submit again.'
-        : "Sorry, your feedback couldn't be sent. Please check your connection and try again.";
+        : "Sorry, your feedback couldn't be sent. Please try again in a moment. (Details: " + (err.message || 'unknown error') + ")";
       show(sendErr, true); sendErr.scrollIntoView({behavior:'smooth', block:'center'});
     } finally {
       btn.disabled = false; btn.textContent = 'Submit feedback';
