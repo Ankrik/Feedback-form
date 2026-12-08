@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tea Product Feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f1;--card:#ffffff;--ink:#16231a;--muted:#5b6b5f;--line:#d6e0d3;--leaf:#2f6b3a;--leaf-d:#22502b;--matcha:#a7c957;--err:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif}
+header{background:var(--leaf);color:#fff;padding:48px 20px 96px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(28px,5vw,40px);line-height:1.1}
+header p{margin:0 auto;max-width:520px;opacity:.9}
+main{max-width:620px;margin:-64px auto 48px;padding:0 16px}
+form{background:var(--card);border-radius:16px;padding:clamp(20px,5vw,36px);box-shadow:0 10px 30px rgba(22,35,26,.12)}
+.field{margin-bottom:22px}
+label,.legend{display:block;font-weight:700;margin-bottom:8px}
+.req{color:var(--err)}
+input[type=text],input[type=email],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--matcha);outline-offset:1px;border-color:var(--leaf)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+fieldset{border:0;margin:0;padding:0}
+.prod{border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.prod.on{border-color:var(--leaf);background:#f6faf2}
+.prod>label{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:48px;cursor:pointer;font-weight:700}
+.prod>label input{width:20px;height:20px;accent-color:var(--leaf);margin:0}
+.prod .rate{padding:0 14px 14px}
+.prod:not(.on) .scale .chip span{background:#fff}
+.prod .rate .error{margin-top:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:block;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-weight:500;min-height:44px;cursor:pointer}
+.chip input:checked+span{border-color:var(--leaf);background:#eaf3e3;color:var(--leaf-d)}
+.chip input:focus-visible+span{outline:3px solid var(--matcha)}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+@media(max-width:420px){.scale{grid-template-columns:repeat(5,1fr)}}
+.scale .chip span{text-align:center;padding:11px 0;font-weight:700}
+.scale .chip input:checked+span{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.error{color:var(--err);font-size:14px;margin-top:6px;display:none}
+button{width:100%;font:inherit;font-weight:700;font-size:17px;padding:14px;border:0;border-radius:10px;background:var(--leaf);color:#fff;cursor:pointer;min-height:48px}
+button:hover{background:var(--leaf-d)}
+.hp{display:none}
+button:disabled{opacity:.6;cursor:wait}
+.field.bad input,.field.bad select{border-color:var(--err)}
+.done{background:var(--card);border-radius:16px;padding:48px 24px;text-align:center;box-shadow:0 10px 30px rgba(22,35,26,.12);animation:pop .35s ease}
+.done h2{margin:0 0 8px;font-size:32px}.done p{color:var(--muted);margin:0 0 24px}
+.tick{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--matcha);color:var(--leaf-d);display:grid;place-items:center;font-size:38px;font-weight:700}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.done{animation:none}}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tell us about our teas</h1>
+  <p>Your feedback takes about a minute and helps us improve every cup.</p>
+</header>
+
+<main>
+<form id="fb" novalidate>
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off">
+
+  <div class="row">
+    <div class="field">
+      <label for="name">Name <span class="req">*</span></label>
+      <input type="text" id="name" name="Name" required autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="company">Company name <span class="req">*</span></label>
+      <input type="text" id="company" name="Company" required autocomplete="organization">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="email">Email ID <span class="req">*</span></label>
+    <input type="email" id="email" name="email" required autocomplete="email">
+    <div class="hint">We'll use this only to follow up on your feedback.</div>
+  </div>
+
+  <fieldset class="field">
+    <span class="legend">Rate the products you tried <span class="req">*</span></span>
+    <div class="hint" style="margin:-4px 0 10px">Tap a number to rate each product you tried: 1 is poor, 10 is excellent. Skip any you haven't tried.</div>
+    <div id="products"></div>
+    <div class="error" id="prodErr">Please rate at least one product.</div>
+  </fieldset>
+
+  <div class="field">
+    <label for="comments">Comments (optional)</label>
+    <textarea id="comments" name="Comments" placeholder="What did you like? What could be better?"></textarea>
+  </div>
+
+  <div class="error" id="sendErr">Sorry, your feedback couldn't be sent. Please check your connection and try again.</div>
+  <button type="submit" id="btn">Submit feedback</button>
+</form>
+
+<section id="done" class="done" hidden>
+  <div class="tick">&#10003;</div>
+  <h2>Thank you!</h2>
+  <p>Your feedback has been sent. We really appreciate you taking the time.</p>
+  <button type="button" id="again">Submit another response</button>
+</section>
+<footer>Thank you for your time.</footer>
+</main>
+
+<script>
+{
+  const show = (el, on) => el.style.display = on ? 'block' : 'none';
+  // All responses are emailed here (via FormSubmit). Change only this line to use another address.
+  const ENDPOINT = 'https://formsubmit.co/ajax/gouri.g@coffeeday.com';
+
+  const PRODUCTS = ['Green Tea Matcha','Chamomile Infusions','Kahwa Infusions','Hibiscus Infusions','Sweet Hack'];
+  const box = document.getElementById('products');
+  box.innerHTML = PRODUCTS.map((p,k) => `
+    <div class="prod" data-p="${p}">
+      <label><input type="checkbox" value="${p}">${p}</label>
+      <div class="rate">
+        <div class="scale">${Array.from({length:10},(_,i)=>
+          `<label class="chip"><input type="radio" name="r${k}" value="${i+1}" aria-label="${p}: ${i+1} out of 10"><span>${i+1}</span></label>`).join('')}</div>
+        <div class="ends"><span>1 = Poor</span><span>10 = Excellent</span></div>
+        <div class="error">Please rate ${p}.</div>
+      </div>
+    </div>`).join('');
+  box.addEventListener('change', e => {
+    if (e.target.type === 'checkbox') {
+      const card = e.target.closest('.prod');
+      card.classList.toggle('on', e.target.checked);
+      if (!e.target.checked) card.querySelectorAll('input[type=radio]').forEach(r => r.checked = false);
+      if (e.target.checked) show(prodErr, false);
+    } else if (e.target.type === 'radio') {
+      const card = e.target.closest('.prod');
+      card.classList.add('on'); card.querySelector('input[type=checkbox]').checked = true;
+      show(card.querySelector('.rate .error'), false); show(prodErr, false);
+    }
+  });
+
+  const form = document.getElementById('fb');
+  const done = document.getElementById('done');
+  const btn = document.getElementById('btn');
+  const prodErr = document.getElementById('prodErr');
+  const sendErr = document.getElementById('sendErr');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    show(sendErr, false);
+
+    // Validate
+    let first = null;
+    for (const id of ['name','company','email']) {
+      const el = document.getElementById(id);
+      const ok = el.checkValidity() && el.value.trim() !== '';
+      el.closest('.field').classList.toggle('bad', !ok);
+      if (!ok && !first) first = el;
+    }
+    const picked = [...box.querySelectorAll('.prod.on')];
+    show(prodErr, !picked.length); if (!picked.length && !first) first = prodErr;
+    const ratings = {};
+    for (const card of picked) {
+      const r = card.querySelector('input[type=radio]:checked');
+      const er = card.querySelector('.rate .error');
+      show(er, !r); if (!r && !first) first = er;
+      if (r) ratings[card.dataset.p] = r.value;
+    }
+    if (first) { first.scrollIntoView({behavior:'smooth', block:'center'}); first.focus?.(); return; }
+    if (form._honey.value) return; // bot
+
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+        body: JSON.stringify({
+          _subject: 'New tea product feedback from ' + form.Name.value.trim(),
+          _template: 'table',
+          _replyto: form.email.value.trim(),
+          Name: form.Name.value.trim(),
+          Company: form.Company.value.trim(),
+          Email: form.email.value.trim(),
+          'Products tried': Object.keys(ratings).join(', '),
+          ...Object.fromEntries(PRODUCTS.map(p => [p + ' rating (1-10)', ratings[p] || 'Not tried'])),
+          Comments: form.Comments.value.trim() || '-'
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || String(data.success) === 'false') throw new Error(data.message || res.status);
+      form.hidden = true; done.hidden = false;
+      window.scrollTo({top:0, behavior:'smooth'});
+    } catch (err) {
+      console.error(err);
+      sendErr.textContent = /activat/i.test(err.message)
+        ? 'This form is not activated yet. Open the "Activate form" email from FormSubmit in the receiving inbox (check spam), click Activate, then submit again.'
+        : "Sorry, your feedback couldn't be sent. Please check your connection and try again.";
+      show(sendErr, true); sendErr.scrollIntoView({behavior:'smooth', block:'center'});
+    } finally {
+      btn.disabled = false; btn.textContent = 'Submit feedback';
+    }
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    form.reset(); box.querySelectorAll('.prod.on').forEach(c => c.classList.remove('on')); form.querySelectorAll('.bad').forEach(f => f.classList.remove('bad'));
+    done.hidden = true; form.hidden = false;
+  });
+}
+</script>
+</body>
+</html>
